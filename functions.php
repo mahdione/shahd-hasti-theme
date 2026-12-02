@@ -18,7 +18,7 @@ require_once SHAHD_DIR . '/inc/woocommerce.php';
  * Theme setup.
  */
 function shahd_setup() {
-	load_theme_textdomain( 'shahd-kooh', SHAHD_DIR . '/languages' );
+	load_theme_textdomain( 'shahd-hasti-theme', SHAHD_DIR . '/languages' );
 
 	add_theme_support( 'title-tag' );
 	add_theme_support( 'post-thumbnails' );

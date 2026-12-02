@@ -145,7 +145,7 @@ function shahd_add_to_cart_button( $product, $label = 'افزودن به سبد'
 		return '<span class="add out">ناموجود</span>';
 	}
 	if ( ! $product->is_type( 'simple' ) ) {
-		return '<a class="add" href="' . esc_url( $product->get_permalink() ) . '">' . esc_html__( 'انتخاب گزینه‌ها', 'shahd-kooh' ) . '</a>';
+		return '<a class="add" href="' . esc_url( $product->get_permalink() ) . '">' . esc_html__( 'انتخاب گزینه‌ها', 'shahd-hasti-theme' ) . '</a>';
 	}
 	$aria = sprintf( 'افزودن %s به سبد خرید', $product->get_name() );
 	return sprintf(
