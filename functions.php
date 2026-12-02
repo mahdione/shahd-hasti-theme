@@ -1,6 +1,6 @@
 <?php
 /**
- * شهد کوه — theme bootstrap.
+ * شهد هستی — theme bootstrap.
  *
  * @package Shahd_Kooh
  */
@@ -224,6 +224,10 @@ function shahd_svg_icons() {
 	<svg class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
 	<symbol id="mount" viewBox="0 0 56 40"><path d="m2 32 14-17 5 5L31 5l23 27M12 32l14-17m-4 18 10-13 9 12M26 13l5 4 3-3" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 	<symbol id="bag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 8h14l1.2 13H3.8L5 8Z"/><path d="M8.5 9V6a3.5 3.5 0 1 1 7 0v3"/></g></symbol>
+	<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 6 6L20 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+	<symbol id="trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></g></symbol>
+	<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+	<symbol id="alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5"/><circle cx="12" cy="17.2" r=".6" fill="currentColor" stroke="none"/></g></symbol>
 	<symbol id="flower" viewBox="0 0 36 36"><g stroke="currentColor" stroke-width="1.4" fill="none"><path d="M18 22v11m0-4c-6 0-8-4-8-7 5 0 8 3 8 7Zm0 1c5 0 8-4 8-6-4 0-7 2-8 6Z"/><path d="M15 10c-6-8 5-12 6-2 7-5 12 4 3 7 7 6-1 13-6 5-5 8-13 1-7-5-9-2-5-12 4-5Z"/><circle cx="18" cy="14" r="3.1"/></g></symbol>
 	<symbol id="comb" viewBox="0 0 36 36"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="m10 4 7 4v8l-7 4-7-4V8Zm14 0 7 4v8l-7 4-7-4V8Zm-7 12 7 4v8l-7 4-7-4v-8Z"/></g></symbol>
 	<symbol id="dip" viewBox="0 0 36 36"><g transform="rotate(42 18 18)" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16.4 17v14a1.6 1.6 0 0 0 3.2 0V17"/><rect x="11" y="3" width="14" height="16" rx="6"/><path d="M12 7h12m-13 4h14m-13 4h12"/></g></symbol>
@@ -240,7 +244,7 @@ function shahd_svg_icons() {
  */
 function shahd_brand( $link = true ) {
 	$name = get_bloginfo( 'name' );
-	$mark = '<svg aria-hidden="true"><use href="#mount"/></svg><span><b>' . esc_html( $name ) . '</b><small>SHAHD KOOH</small></span>';
+	$mark = '<svg aria-hidden="true"><use href="#mount"/></svg><span><b>' . esc_html( $name ) . '</b><small>SHAHD HASTI</small></span>';
 	if ( $link ) {
 		printf(
 			'<a class="brand" href="%1$s" aria-label="%2$s، خانه">%3$s</a>',
@@ -378,7 +382,7 @@ function shahd_breadcrumb() {
  */
 function shahd_primary_category( $post_id = 0 ) {
 	$categories = get_the_category( $post_id );
-	return $categories ? $categories[0]->name : 'بلاگ شهد کوه';
+	return $categories ? $categories[0]->name : 'بلاگ شهد هستی';
 }
 
 /**

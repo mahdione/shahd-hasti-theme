@@ -298,10 +298,10 @@ function shahd_mini_cart_html() {
 /**
  * Shared AJAX payload.
  *
- * @param string $message Optional toast message.
+ * @param array|null $toast Optional toast data: type, name, quantity.
  * @return array
  */
-function shahd_cart_payload( $message = '' ) {
+function shahd_cart_payload( $toast = null ) {
 	if ( WC()->cart ) {
 		WC()->cart->calculate_totals();
 	}
@@ -309,7 +309,7 @@ function shahd_cart_payload( $message = '' ) {
 		'count'    => WC()->cart ? WC()->cart->get_cart_contents_count() : 0,
 		'count_fa' => shahd_cart_count(),
 		'cart'     => shahd_mini_cart_html(),
-		'message'  => $message,
+		'toast'    => $toast,
 	);
 }
 
@@ -351,7 +351,15 @@ function shahd_ajax_add_to_cart() {
 		wp_send_json_error( array( 'message' => 'افزودن به سبد انجام نشد. دوباره تلاش کنید.' ) );
 	}
 
-	wp_send_json_success( shahd_cart_payload( sprintf( '%s به سبد اضافه شد', $product->get_name() ) ) );
+	wp_send_json_success(
+		shahd_cart_payload(
+			array(
+				'type'     => 'added',
+				'name'     => $product->get_name(),
+				'quantity' => $quantity,
+			)
+		)
+	);
 }
 add_action( 'wp_ajax_shahd_add_to_cart', 'shahd_ajax_add_to_cart' );
 add_action( 'wp_ajax_nopriv_shahd_add_to_cart', 'shahd_ajax_add_to_cart' );
@@ -374,21 +382,34 @@ function shahd_ajax_update_cart() {
 	$current = (int) $items[ $key ]['quantity'];
 	$target  = max( 0, $current + $delta );
 	$product = $items[ $key ]['data'];
-	$message = '';
+	$name    = $product ? $product->get_name() : 'محصول';
+	$toast   = array(
+		'type'     => 'updated',
+		'name'     => $name,
+		'quantity' => $current,
+	);
 
 	if ( 0 === $target ) {
 		WC()->cart->remove_cart_item( $key );
-		$message = 'محصول از سبد حذف شد';
+		$toast = array(
+			'type'     => 'removed',
+			'name'     => $name,
+			'quantity' => $current,
+		);
 	} else {
-		$max = $product->get_max_purchase_quantity();
+		$max = $product ? $product->get_max_purchase_quantity() : 0;
 		if ( $max > 0 && $target > $max ) {
 			$target = $max;
 		}
 		WC()->cart->set_quantity( $key, $target, true );
-		$message = 'سبد خرید به‌روز شد';
+		$toast = array(
+			'type'     => $target > $current ? 'increased' : ( $target < $current ? 'decreased' : 'updated' ),
+			'name'     => $name,
+			'quantity' => $target,
+		);
 	}
 
-	wp_send_json_success( shahd_cart_payload( $message ) );
+	wp_send_json_success( shahd_cart_payload( $toast ) );
 }
 add_action( 'wp_ajax_shahd_update_cart', 'shahd_ajax_update_cart' );
 add_action( 'wp_ajax_nopriv_shahd_update_cart', 'shahd_ajax_update_cart' );
@@ -407,8 +428,20 @@ function shahd_ajax_remove_cart_item() {
 		wp_send_json_error( array( 'message' => 'این مورد در سبد نیست.' ) );
 	}
 
+	$current = (int) $items[ $key ]['quantity'];
+	$product = $items[ $key ]['data'];
+	$name    = $product ? $product->get_name() : 'محصول';
+
 	WC()->cart->remove_cart_item( $key );
-	wp_send_json_success( shahd_cart_payload( 'محصول از سبد حذف شد' ) );
+	wp_send_json_success(
+		shahd_cart_payload(
+			array(
+				'type'     => 'removed',
+				'name'     => $name,
+				'quantity' => $current,
+			)
+		)
+	);
 }
 add_action( 'wp_ajax_shahd_remove_cart_item', 'shahd_ajax_remove_cart_item' );
 add_action( 'wp_ajax_nopriv_shahd_remove_cart_item', 'shahd_ajax_remove_cart_item' );

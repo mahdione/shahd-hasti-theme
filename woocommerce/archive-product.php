@@ -24,7 +24,7 @@ if ( $is_shop ) {
 }
 
 if ( ! $description ) {
-	$description = 'عطر گل‌های کوهستان را دوست دارید یا طعم گیاهی آویشن را؟ از میان عسل‌های شهد کوه، طعم دلخواهتان را پیدا کنید.';
+	$description = 'عطر گل‌های کوهستان را دوست دارید یا طعم گیاهی آویشن را؟ از میان عسل‌های شهد هستی، طعم دلخواهتان را پیدا کنید.';
 }
 ?>
 <main id="main" class="inner">
@@ -32,7 +32,7 @@ if ( ! $description ) {
 
 	<section class="inner-mast">
 		<div class="mast-copy">
-			<p class="eyebrow"><i></i>شهد کوه</p>
+			<p class="eyebrow"><i></i>شهد هستی</p>
 			<h1><?php echo esc_html( $title ? $title : 'فروشگاه عسل' ); ?></h1>
 			<p><?php echo wp_kses_post( wp_strip_all_tags( $description ) ); ?></p>
 		</div>

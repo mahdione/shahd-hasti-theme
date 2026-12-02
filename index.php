@@ -16,7 +16,7 @@ get_header();
 		'template-parts/journal-loop',
 		null,
 		array(
-			'title'       => is_home() ? 'بلاگ شهد کوه' : 'آخرین مطالب',
+			'title'       => is_home() ? 'بلاگ شهد هستی' : 'آخرین مطالب',
 			'description' => 'یادداشت‌هایی برای چشیدن، انتخاب کردن و آشپزی با عسل.',
 		)
 	);

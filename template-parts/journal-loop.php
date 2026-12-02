@@ -7,9 +7,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$title        = isset( $args['title'] ) ? $args['title'] : 'بلاگ شهد کوه';
+$title        = isset( $args['title'] ) ? $args['title'] : 'بلاگ شهد هستی';
 $description  = isset( $args['description'] ) ? $args['description'] : 'یادداشت‌هایی برای چشیدن، انتخاب کردن و آشپزی با عسل.';
-$more_heading = isset( $args['more_heading'] ) ? $args['more_heading'] : 'از آشپزخانهٔ شهد کوه';
+$more_heading = isset( $args['more_heading'] ) ? $args['more_heading'] : 'از آشپزخانهٔ شهد هستی';
 ?>
 <div class="journal-title">
 	<h1><?php echo esc_html( $title ); ?></h1>
@@ -24,7 +24,7 @@ $more_heading = isset( $args['more_heading'] ) ? $args['more_heading'] : 'از �
 	<a class="cover-story" href="<?php the_permalink(); ?>">
 		<?php shahd_plate_image( get_the_ID(), 'large' ); ?>
 		<div class="cover-copy">
-			<span class="category"><?php echo esc_html( $categories ? $categories[0]->name : 'بلاگ شهد کوه' ); ?></span>
+			<span class="category"><?php echo esc_html( $categories ? $categories[0]->name : 'بلاگ شهد هستی' ); ?></span>
 			<h2><?php the_title(); ?></h2>
 			<p><?php echo esc_html( wp_trim_words( get_the_excerpt(), 34, '…' ) ); ?></p>
 			<span class="read-label">خواندن مطلب</span>

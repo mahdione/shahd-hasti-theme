@@ -29,8 +29,9 @@ defined( 'ABSPATH' ) || exit;
 	<div id="cart-panel">
 		<?php echo shahd_mini_cart_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 	</div>
+	<div class="toast-stack toast-stack--drawer" role="status" aria-live="polite" aria-atomic="false"></div>
 </dialog>
-<div class="toast" role="status" aria-live="polite"></div>
+<div class="toast-stack site-toast-stack" role="status" aria-live="polite" aria-atomic="false"></div>
 
 <?php wp_footer(); ?>
 </body>

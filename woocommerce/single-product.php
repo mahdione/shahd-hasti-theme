@@ -98,7 +98,7 @@ get_header( 'shop' );
 			?>
 			<section class="related">
 				<div class="catalog-head">
-					<h2>طعم‌های دیگر شهد کوه</h2>
+					<h2>طعم‌های دیگر شهد هستی</h2>
 					<a class="textlink" href="<?php echo esc_url( shahd_shop_url() ); ?>">همهٔ عسل‌ها</a>
 				</div>
 				<div class="products">

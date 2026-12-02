@@ -38,7 +38,7 @@ get_header();
 		<article <?php post_class( 'single-story' ); ?>>
 			<header class="story-heading">
 				<div>
-					<a class="category" href="<?php echo esc_url( shahd_blog_url() ); ?>">بلاگ شهد کوه</a>
+					<a class="category" href="<?php echo esc_url( shahd_blog_url() ); ?>">بلاگ شهد هستی</a>
 					<?php if ( $categories ) : ?>
 						<span class="category"> / <?php echo esc_html( $categories[0]->name ); ?></span>
 					<?php endif; ?>

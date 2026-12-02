@@ -5,23 +5,113 @@
 	var config = window.shahdShop || {};
 	var dialog = document.getElementById('cart');
 	var panel = document.getElementById('cart-panel');
-	var toast = document.querySelector('.toast');
-	var toastTimer;
 
-	function notify(message) {
-		if (!toast || !message) return;
-		toast.textContent = message;
-		toast.classList.add('show');
-		clearTimeout(toastTimer);
-		toastTimer = setTimeout(function () {
-			toast.classList.remove('show');
-		}, 2200);
+	var toastIcons = {
+		added: 'check',
+		increased: 'check',
+		updated: 'bag',
+		decreased: 'minus',
+		removed: 'trash',
+		error: 'alert'
+	};
+
+	function faNumber(value) {
+		var number = Number(value);
+		return isFinite(number) ? new Intl.NumberFormat('fa-IR').format(number) : '';
+	}
+
+	function toastText(type, quantity) {
+		var qty = faNumber(quantity);
+		if (type === 'added') return qty + ' عدد به سبد خرید اضافه شد';
+		if (type === 'removed') return qty + ' عدد از سبد خرید حذف شد';
+		if (type === 'increased') return 'تعداد به ' + qty + ' عدد افزایش یافت';
+		if (type === 'decreased') return 'تعداد به ' + qty + ' عدد کاهش یافت';
+		if (type === 'updated') return 'تعداد به ' + qty + ' عدد تغییر کرد';
+		return '';
+	}
+
+	function showToast(data) {
+		if (!data) return;
+		var host = dialog && dialog.open
+			? dialog.querySelector('.toast-stack--drawer')
+			: document.querySelector('.site-toast-stack');
+		if (!host) return;
+
+		var type = data.type || 'added';
+		var toast = document.createElement('div');
+		toast.className = 'toast toast--' + type;
+
+		var icon = document.createElement('span');
+		icon.className = 'toast-icon';
+		icon.innerHTML = '<svg aria-hidden="true"><use href="#' + (toastIcons[type] || 'bag') + '"/></svg>';
+
+		var body = document.createElement('div');
+		body.className = 'toast-body';
+		var title = document.createElement('strong');
+		title.textContent = data.name || (type === 'error' ? 'خطا' : 'سبد خرید');
+		var message = document.createElement('span');
+		message.textContent = data.text || toastText(type, data.quantity);
+		body.append(title, message);
+
+		var close = document.createElement('button');
+		close.type = 'button';
+		close.className = 'toast-close';
+		close.setAttribute('aria-label', 'بستن اطلاعیه');
+		close.textContent = '×';
+
+		toast.append(icon, body, close);
+		host.appendChild(toast);
+		while (host.children.length > 3) {
+			host.firstElementChild.remove();
+		}
+
+		requestAnimationFrame(function () {
+			toast.classList.add('is-visible');
+		});
+
+		var dismissed = false;
+		var timer = setTimeout(dismiss, 4200);
+
+		function dismiss() {
+			if (dismissed || !toast.isConnected) return;
+			dismissed = true;
+			clearTimeout(timer);
+			toast.classList.remove('is-visible');
+			toast.classList.add('is-leaving');
+			setTimeout(function () {
+				toast.remove();
+			}, 280);
+		}
+
+		close.addEventListener('click', dismiss);
+		toast.addEventListener('mouseenter', function () {
+			clearTimeout(timer);
+		});
+		toast.addEventListener('mouseleave', function () {
+			clearTimeout(timer);
+			timer = setTimeout(dismiss, 1800);
+		});
+	}
+
+	function showError(message) {
+		showToast({
+			type: 'error',
+			name: 'خطا',
+			text: message || (config.strings && config.strings.error) || 'انجام عملیات ممکن نشد.'
+		});
 	}
 
 	function setCount(value) {
 		if (typeof value === 'undefined') return;
 		document.querySelectorAll('#cart-count').forEach(function (node) {
+			if (node.textContent === String(value)) return;
 			node.textContent = value;
+			node.classList.remove('bump');
+			void node.offsetWidth;
+			node.classList.add('bump');
+			setTimeout(function () {
+				node.classList.remove('bump');
+			}, 520);
 		});
 	}
 
@@ -122,8 +212,8 @@
 		if (panel && typeof response.data.cart === 'string') {
 			panel.innerHTML = response.data.cart;
 		}
-		if (response.data.message) {
-			notify(response.data.message);
+		if (response.data.toast) {
+			showToast(response.data.toast);
 		}
 		return response.data;
 	}
@@ -145,11 +235,8 @@
 			add.disabled = true;
 			add.classList.add('is-loading');
 			addToCart(productId, 1)
-				.then(function () {
-					openCart();
-				})
 				.catch(function (error) {
-					notify((error && error.message) || (config.strings && config.strings.error) || 'افزودن انجام نشد.');
+					showError((error && error.message) || (config.strings && config.strings.error) || 'افزودن انجام نشد.');
 				})
 				.finally(function () {
 					add.disabled = false;
@@ -181,7 +268,7 @@
 			request('shahd_update_cart', { key: key, delta: delta })
 				.then(applyPayload)
 				.catch(function (error) {
-					notify((error && error.message) || (config.strings && config.strings.error) || 'به‌روزرسانی انجام نشد.');
+					showError((error && error.message) || (config.strings && config.strings.error) || 'به‌روزرسانی انجام نشد.');
 				})
 				.finally(function () {
 					change.disabled = false;
@@ -196,7 +283,7 @@
 			request('shahd_remove_cart_item', { key: remove.getAttribute('data-cart-remove') })
 				.then(applyPayload)
 				.catch(function (error) {
-					notify((error && error.message) || (config.strings && config.strings.error) || 'حذف انجام نشد.');
+					showError((error && error.message) || (config.strings && config.strings.error) || 'حذف انجام نشد.');
 				});
 		}
 	});
@@ -229,11 +316,8 @@
 				button.classList.add('loading');
 			}
 			addToCart(idInput.value, qtyInput ? qtyInput.value : 1)
-				.then(function () {
-					openCart();
-				})
 				.catch(function (error) {
-					notify((error && error.message) || (config.strings && config.strings.error) || 'افزودن انجام نشد.');
+					showError((error && error.message) || (config.strings && config.strings.error) || 'افزودن انجام نشد.');
 				})
 				.finally(function () {
 					if (button) {

@@ -17,7 +17,7 @@ get_header();
 		$intro = has_excerpt() ? get_the_excerpt() : 'برای ما، شناخت یک عسل از شناخت گل‌هایش شروع می‌شود.';
 		?>
 		<section class="about-cover">
-			<img src="<?php echo esc_url( shahd_asset( 'img/mountain.webp' ) ); ?>" alt="چشم‌انداز کوهستان و شیشهٔ شهد کوه">
+			<img src="<?php echo esc_url( shahd_asset( 'img/mountain.webp' ) ); ?>" alt="چشم‌انداز کوهستان و شیشهٔ شهد هستی">
 			<div>
 				<h1><?php the_title(); ?></h1>
 				<p><?php echo esc_html( $intro ); ?></p>

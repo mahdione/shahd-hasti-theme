@@ -100,14 +100,14 @@ function shahd_handle_contact_form() {
 	}
 
 	$mail_body = sprintf(
-		"پیام تازه از سایت شهد کوه\n\nنام: %s\nایمیل: %s\nموضوع: %s\n\n%s\n",
+		"پیام تازه از سایت شهد هستی\n\nنام: %s\nایمیل: %s\nموضوع: %s\n\n%s\n",
 		$name ? $name : '—',
 		$email,
 		$subjects[ $subject ],
 		$body
 	);
 	$headers = array( 'Reply-To: ' . ( $name ? $name : '' ) . ' <' . $email . '>' );
-	wp_mail( get_option( 'admin_email' ), 'پیام تازه از فرم تماس شهد کوه', $mail_body, $headers );
+	wp_mail( get_option( 'admin_email' ), 'پیام تازه از فرم تماس شهد هستی', $mail_body, $headers );
 
 	wp_safe_redirect( add_query_arg( 'contact', 'sent', $redirect ) . '#contact-form' );
 	exit;

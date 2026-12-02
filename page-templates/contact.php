@@ -13,7 +13,7 @@ $status = isset( $_GET['contact'] ) ? sanitize_key( wp_unslash( $_GET['contact']
 $notice = '';
 $class  = 'form-result';
 if ( 'sent' === $status ) {
-	$notice = 'پیام شما رسید. به‌زودی از شهد کوه پاسخ می‌گیرید.';
+	$notice = 'پیام شما رسید. به‌زودی از شهد هستی پاسخ می‌گیرید.';
 } elseif ( 'invalid' === $status ) {
 	$notice = 'لطفاً ایمیل و متن پیام را دوباره بررسی کنید.';
 	$class .= ' error';
@@ -27,7 +27,7 @@ if ( 'sent' === $status ) {
 	<?php
 	while ( have_posts() ) :
 		the_post();
-		$intro = has_excerpt() ? get_the_excerpt() : 'بین دو عسل مردد هستید یا دربارهٔ یکی از مطالب سؤالی دارید؟ برای شهد کوه بنویسید.';
+		$intro = has_excerpt() ? get_the_excerpt() : 'بین دو عسل مردد هستید یا دربارهٔ یکی از مطالب سؤالی دارید؟ برای شهد هستی بنویسید.';
 		?>
 		<div class="contact-grid">
 			<section class="contact-intro">
@@ -62,7 +62,7 @@ if ( 'sent' === $status ) {
 					<input id="contact-website" name="website" tabindex="-1" autocomplete="off">
 				</div>
 
-				<p class="form-note">پیام و ایمیل شما فقط در اختیار تیم شهد کوه قرار می‌گیرد.</p>
+				<p class="form-note">پیام و ایمیل شما فقط در اختیار تیم شهد هستی قرار می‌گیرد.</p>
 				<button class="primary" type="submit">ارسال پیام</button>
 				<p class="<?php echo esc_attr( $class ); ?>" role="status" tabindex="-1"><?php echo esc_html( $notice ); ?></p>
 			</form>

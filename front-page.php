@@ -35,7 +35,7 @@ $latest_posts = new WP_Query(
 ?>
 <main id="main">
 	<section class="hero" aria-labelledby="headline">
-		<img class="landscape" src="<?php echo esc_url( shahd_asset( 'img/mountain.webp' ) ); ?>" alt="شیشهٔ عسل شهد کوه روی صخره‌ای در کوهستان طلایی" fetchpriority="high">
+		<img class="landscape" src="<?php echo esc_url( shahd_asset( 'img/mountain.webp' ) ); ?>" alt="شیشهٔ عسل شهد هستی روی صخره‌ای در کوهستان طلایی" fetchpriority="high">
 		<div class="hero-text">
 			<div class="eyebrow"><i></i> عسل طبیعی کوهستان</div>
 			<h1 id="headline">از دل کوهستان،<br>تا سفره‌ی شما.</h1>
@@ -47,7 +47,7 @@ $latest_posts = new WP_Query(
 				<defs><path id="ring" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs>
 				<circle cx="60" cy="60" r="58" fill="none" stroke="currentColor" stroke-width=".8"/>
 				<circle cx="60" cy="60" r="39" fill="none" stroke="currentColor" stroke-width=".65"/>
-				<text font-size="9.3" letter-spacing="2.15" fill="currentColor" direction="ltr"><textPath href="#ring">MOUNTAIN HONEY • SHAHD KOOH • </textPath></text>
+				<text font-size="9.3" letter-spacing="2.15" fill="currentColor" direction="ltr"><textPath href="#ring">MOUNTAIN HONEY • SHAHD HASTI • </textPath></text>
 				<use href="#bee" x="30" y="32" width="60" height="56"/>
 			</svg>
 		</div>
@@ -56,7 +56,7 @@ $latest_posts = new WP_Query(
 
 	<section id="shop" class="shop">
 		<div class="section-top">
-			<div class="eyebrow"><i></i> فروشگاه شهد کوه</div>
+			<div class="eyebrow"><i></i> فروشگاه شهد هستی</div>
 			<h2>عسل خود را انتخاب کنید</h2>
 			<a class="textlink" href="<?php echo esc_url( $shop_url ); ?>">همهٔ عسل‌ها</a>
 		</div>
@@ -68,7 +68,7 @@ $latest_posts = new WP_Query(
 			</div>
 		<?php else : ?>
 			<div class="empty-state">
-				<p>به‌زودی عسل‌های شهد کوه در فروشگاه قرار می‌گیرند.</p>
+				<p>به‌زودی عسل‌های شهد هستی در فروشگاه قرار می‌گیرند.</p>
 			</div>
 		<?php endif; ?>
 	</section>
@@ -78,7 +78,7 @@ $latest_posts = new WP_Query(
 	<?php if ( $latest_posts->have_posts() ) : ?>
 		<section id="journal" class="home-journal" aria-labelledby="journal-title">
 			<div class="section-top">
-				<div class="eyebrow"><i></i> بلاگ شهد کوه</div>
+				<div class="eyebrow"><i></i> بلاگ شهد هستی</div>
 				<h2 id="journal-title">یادداشت‌هایی از کوهستان</h2>
 				<a class="textlink" href="<?php echo esc_url( shahd_blog_url() ); ?>">همهٔ مطالب</a>
 			</div>
