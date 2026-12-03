@@ -1,6 +1,6 @@
 <?php
 /**
- * WooCommerce integration for Shahd Kooh.
+ * WooCommerce integration for Shahd Hasti.
  *
  * @package Shahd_Kooh
  */

@@ -1,4 +1,4 @@
-/* Shahd Kooh — pinned "flower to jar" scroll story. */
+/* Shahd Hasti — pinned "flower to jar" scroll story. */
 (function () {
 	'use strict';
 

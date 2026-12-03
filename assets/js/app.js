@@ -1,4 +1,4 @@
-/* Shahd Kooh — cart drawer, AJAX add-to-cart, sorting and product gallery. */
+/* Shahd Hasti — cart drawer, AJAX add-to-cart, sorting and product gallery. */
 (function () {
 	'use strict';
 
