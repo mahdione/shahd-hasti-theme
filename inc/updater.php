@@ -213,10 +213,6 @@ function shahd_update_find_theme_root( $dir, $depth = 0 ) {
  * @return string|WP_Error Backup path.
  */
 function shahd_update_backup_theme( $theme_dir, $sha, $backup_root = '' ) {
-	if ( ! class_exists( 'ZipArchive' ) ) {
-		return new WP_Error( 'shahd_zip', 'افزونهٔ ZIP در PHP فعال نیست؛ برای ساخت پشتیبان نمی‌توان ادامه داد.' );
-	}
-
 	if ( ! $backup_root ) {
 		$uploads     = wp_upload_dir();
 		$backup_root = trailingslashit( $uploads['basedir'] ) . 'shahd-theme-backups';
@@ -236,33 +232,42 @@ function shahd_update_backup_theme( $theme_dir, $sha, $backup_root = '' ) {
 
 	$file = trailingslashit( $backup_root ) . 'theme-backup-' . gmdate( 'Ymd-His' ) . '-' . substr( $sha, 0, 7 ) . '-' . wp_generate_password( 5, false, false ) . '.zip';
 
-	$zip = new ZipArchive();
-	if ( true !== $zip->open( $file, ZipArchive::CREATE | ZipArchive::OVERWRITE ) ) {
-		return new WP_Error( 'shahd_backup_open', 'ساخت فایل پشتیبان ممکن نشد.' );
-	}
-
 	$iterator = new RecursiveIteratorIterator(
-		new RecursiveDirectoryIterator( $theme_dir, FilesystemIterator::SKIP_DOTS ),
-		RecursiveIteratorIterator::SELF_FIRST
+		new RecursiveDirectoryIterator( $theme_dir, FilesystemIterator::SKIP_DOTS )
 	);
-
+	$files = array();
 	foreach ( $iterator as $item ) {
+		if ( ! $item->isFile() ) {
+			continue;
+		}
 		$path     = $item->getPathname();
 		$relative = ltrim( str_replace( $theme_dir, '', $path ), '/\\' );
-
 		if ( preg_match( '#^(\.git|node_modules)(/|\\\\|$)#', $relative ) ) {
 			continue;
 		}
-
-		if ( $item->isDir() ) {
-			$zip->addEmptyDir( $relative );
-		} else {
-			$zip->addFile( $path, $relative );
-		}
+		$files[] = $path;
 	}
 
-	if ( ! $zip->close() ) {
-		return new WP_Error( 'shahd_backup_close', 'نوشتن فایل پشتیبان کامل نشد.' );
+	if ( class_exists( 'ZipArchive' ) ) {
+		$zip = new ZipArchive();
+		if ( true !== $zip->open( $file, ZipArchive::CREATE | ZipArchive::OVERWRITE ) ) {
+			return new WP_Error( 'shahd_backup_open', 'ساخت فایل پشتیبان ممکن نشد.' );
+		}
+		foreach ( $files as $path ) {
+			$relative = ltrim( str_replace( $theme_dir, '', $path ), '/\\' );
+			$zip->addFile( $path, $relative );
+		}
+		if ( ! $zip->close() ) {
+			return new WP_Error( 'shahd_backup_close', 'نوشتن فایل پشتیبان کامل نشد.' );
+		}
+	} else {
+		// Fallback for hosts where the PHP zip extension is disabled.
+		require_once ABSPATH . 'wp-admin/includes/class-pclzip.php';
+		$archive = new PclZip( $file );
+		$result  = $archive->create( $files, PCLZIP_OPT_REMOVE_PATH, $theme_dir );
+		if ( 0 === $result ) {
+			return new WP_Error( 'shahd_backup_pclzip', 'ساخت فایل پشتیبان با PclZip ممکن نشد: ' . $archive->errorInfo( true ) );
+		}
 	}
 
 	return $file;
@@ -363,6 +368,37 @@ function shahd_update_validate_php( $dir ) {
 }
 
 /**
+ * Verify that every file from the update package reached the theme folder.
+ *
+ * @param string $source    Extracted source theme.
+ * @param string $theme_dir Target theme.
+ * @return true|WP_Error
+ */
+function shahd_update_verify_copy( $source, $theme_dir ) {
+	$iterator = new RecursiveIteratorIterator(
+		new RecursiveDirectoryIterator( $source, FilesystemIterator::SKIP_DOTS )
+	);
+
+	foreach ( $iterator as $file ) {
+		if ( ! $file->isFile() ) {
+			continue;
+		}
+
+		$relative = ltrim( str_replace( $source, '', $file->getPathname() ), '/\\' );
+		if ( preg_match( '#^(\.git|\.github|node_modules)(/|\\\\|$)#', $relative ) ) {
+			continue;
+		}
+
+		$target = trailingslashit( $theme_dir ) . $relative;
+		if ( ! file_exists( $target ) || md5_file( $file->getPathname() ) !== md5_file( $target ) ) {
+			return new WP_Error( 'shahd_verify', 'فایل ' . $relative . ' پس از کپی با بستهٔ اصلی مطابقت ندارد.' );
+		}
+	}
+
+	return true;
+}
+
+/**
  * Restore a theme backup ZIP over the theme directory.
  *
  * @param string $backup    Backup ZIP path.
@@ -452,6 +488,13 @@ function shahd_update_apply_package( $zip_path, $sha, $theme_dir = '', $backup_r
 		shahd_update_cleanup( $workdir );
 		shahd_update_restore_backup( $backup, $theme_dir );
 		return new WP_Error( 'shahd_missing', 'پس از کپی، style.css در پوشهٔ قالب پیدا نشد و نسخهٔ پشتیبان بازیابی شد. پشتیبان: ' . $backup );
+	}
+
+	$verified = shahd_update_verify_copy( $source, $theme_dir );
+	if ( is_wp_error( $verified ) ) {
+		shahd_update_cleanup( $workdir );
+		shahd_update_restore_backup( $backup, $theme_dir );
+		return new WP_Error( 'shahd_verify', $verified->get_error_message() . ' نسخهٔ پشتیبان بازیابی شد: ' . $backup );
 	}
 
 	shahd_update_cleanup( $workdir );
@@ -619,13 +662,9 @@ function shahd_update_handle_install() {
 		shahd_update_redirect( 'error', $remote->get_error_message() );
 	}
 
-	$expected = isset( $_POST['expected_sha'] ) ? sanitize_text_field( wp_unslash( $_POST['expected_sha'] ) ) : '';
-	if ( $expected && $remote['sha'] !== $expected ) {
-		shahd_update_redirect( 'error', 'آخرین کامیت مخزن تغییر کرده است. صفحه دوباره بررسی شد؛ لطفاً دوباره روی نصب کلیک کنید.' );
-	}
-
-	if ( $settings['installed_sha'] === $remote['sha'] ) {
-		shahd_update_redirect( 'success', 'قالب از قبل با آخرین کامیت مخزن هم‌گام است.' );
+	$force = ! empty( $_POST['force'] );
+	if ( ! $force && $settings['installed_sha'] === $remote['sha'] ) {
+		shahd_update_redirect( 'success', 'قالب از قبل با آخرین کامیت مخزن هم‌گام است. برای نصب دوباره از دکمهٔ بازنصب استفاده کنید.' );
 	}
 
 	$result = shahd_update_install( $settings, $remote );
@@ -639,6 +678,9 @@ function shahd_update_handle_install() {
 
 	wp_clean_themes_cache( true );
 	delete_site_transient( 'update_themes' );
+	if ( function_exists( 'opcache_reset' ) ) {
+		@opcache_reset();
+	}
 
 	$backup = isset( $result['backup'] ) ? basename( $result['backup'] ) : '';
 	$message = 'قالب با موفقیت به آخرین کامیت گیت‌هاب به‌روزرسانی شد.';
@@ -648,6 +690,88 @@ function shahd_update_handle_install() {
 	shahd_update_redirect( 'success', $message );
 }
 add_action( 'admin_post_shahd_update_install', 'shahd_update_handle_install' );
+
+/**
+ * Install an uploaded theme ZIP (fallback when GitHub update is unavailable).
+ */
+function shahd_update_handle_upload_zip() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( 'دسترسی کافی ندارید.' );
+	}
+	check_admin_referer( 'shahd_update_upload_zip' );
+
+	if ( empty( $_FILES['theme_zip'] ) || ! empty( $_FILES['theme_zip']['error'] ) ) {
+		shahd_update_redirect( 'error', 'فایل ZIP انتخاب نشد یا آپلود آن با خطا روبه‌رو شد.' );
+	}
+
+	$file = $_FILES['theme_zip']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	$name = isset( $file['name'] ) ? sanitize_file_name( $file['name'] ) : '';
+	if ( 'zip' !== strtolower( pathinfo( $name, PATHINFO_EXTENSION ) ) ) {
+		shahd_update_redirect( 'error', 'فقط فایل ZIP قالب مجاز است.' );
+	}
+
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	$uploaded = wp_handle_upload(
+		$file,
+		array(
+			'test_form' => false,
+			'test_type' => false,
+		)
+	);
+	if ( ! is_array( $uploaded ) || ! empty( $uploaded['error'] ) ) {
+		$message = is_array( $uploaded ) && ! empty( $uploaded['error'] ) ? $uploaded['error'] : 'آپلود فایل ممکن نشد.';
+		shahd_update_redirect( 'error', $message );
+	}
+
+	$result = shahd_update_apply_package( $uploaded['file'], 'manual-upload' );
+	wp_delete_file( $uploaded['file'] );
+
+	if ( is_wp_error( $result ) ) {
+		shahd_update_redirect( 'error', $result->get_error_message() );
+	}
+
+	shahd_update_set_option( 'shahd_update_last_update', time() );
+	shahd_update_set_option( 'shahd_update_last_check', 0 );
+	wp_clean_themes_cache( true );
+	if ( function_exists( 'opcache_reset' ) ) {
+		@opcache_reset();
+	}
+
+	$backup  = isset( $result['backup'] ) ? basename( $result['backup'] ) : '';
+	$message = 'فایل ZIP قالب با موفقیت نصب شد.';
+	if ( $backup ) {
+		$message .= ' نسخهٔ پشتیبان: uploads/shahd-theme-backups/' . $backup;
+	}
+	shahd_update_redirect( 'success', $message );
+}
+add_action( 'admin_post_shahd_update_upload_zip', 'shahd_update_handle_upload_zip' );
+
+/**
+ * Check whether the files for the latest theme features are actually present.
+ *
+ * This protects against a successful-looking update that did not copy files.
+ *
+ * @return array
+ */
+function shahd_update_file_status() {
+	$dir = get_template_directory();
+
+	$read = function ( $relative ) use ( $dir ) {
+		$path = trailingslashit( $dir ) . ltrim( $relative, '/' );
+		return file_exists( $path ) ? (string) file_get_contents( $path ) : '';
+	};
+
+	$contact_code = $read( 'inc/contact.php' );
+	$form_code    = $read( 'page-templates/contact.php' );
+
+	return array(
+		'messages'     => false !== strpos( $contact_code, 'shahd_contact_unread_count' ),
+		'contact_form' => false !== strpos( $form_code, 'contact-first-name' ),
+		'demo'         => false !== strpos( $read( 'inc/demo-content.php' ), 'shahd_demo_import' ),
+		'build'        => defined( 'SHAHD_BUILD' ) ? SHAHD_BUILD : '',
+		'folder'       => basename( $dir ),
+	);
+}
 
 /**
  * Render the updater screen.
@@ -672,8 +796,10 @@ function shahd_update_render_page() {
 		}
 	}
 
-	$has_update = $remote && $remote['sha'] !== $settings['installed_sha'];
-	$notice     = get_transient( 'shahd_update_notice_' . get_current_user_id() );
+	$file_status = shahd_update_file_status();
+	$files_ok    = $file_status['messages'] && $file_status['contact_form'];
+	$has_update  = $remote && ( $remote['sha'] !== $settings['installed_sha'] || ! $files_ok );
+	$notice      = get_transient( 'shahd_update_notice_' . get_current_user_id() );
 	if ( $notice ) {
 		delete_transient( 'shahd_update_notice_' . get_current_user_id() );
 	}
@@ -731,6 +857,29 @@ function shahd_update_render_page() {
 					</div>
 				</div>
 
+				<div class="shahd-update-grid">
+					<div>
+						<span class="shahd-update-label">فایل‌های سیستم پیام</span>
+						<strong class="<?php echo $file_status['messages'] ? 'shahd-file-ok' : 'shahd-file-bad'; ?>"><?php echo $file_status['messages'] ? 'نصب شده' : 'قدیمی'; ?></strong>
+					</div>
+					<div>
+						<span class="shahd-update-label">فرم تماس جدید</span>
+						<strong class="<?php echo $file_status['contact_form'] ? 'shahd-file-ok' : 'shahd-file-bad'; ?>"><?php echo $file_status['contact_form'] ? 'نصب شده' : 'قدیمی'; ?></strong>
+					</div>
+					<div>
+						<span class="shahd-update-label">نسخهٔ فایل قالب</span>
+						<strong dir="ltr"><?php echo $file_status['build'] ? esc_html( $file_status['build'] ) : '—'; ?></strong>
+					</div>
+					<div>
+						<span class="shahd-update-label">پوشهٔ قالب فعال</span>
+						<strong dir="ltr"><?php echo esc_html( $file_status['folder'] ); ?></strong>
+					</div>
+				</div>
+
+				<?php if ( ! $files_ok ) : ?>
+					<div class="notice notice-warning inline"><p>فایل‌های قالب با آخرین نسخه هم‌خوان نیستند. حتی اگر کامیت یکسان باشد، یک بار «بازنصب اجباری» را بزنید یا از بخش آپلود دستی استفاده کنید.</p></div>
+				<?php endif; ?>
+
 				<?php if ( $remote ) : ?>
 					<div class="shahd-update-commit">
 						<span class="shahd-update-label">آخرین تغییر مخزن</span>
@@ -754,9 +903,15 @@ function shahd_update_render_page() {
 					<?php if ( $has_update ) : ?>
 						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 							<input type="hidden" name="action" value="shahd_update_install">
-							<input type="hidden" name="expected_sha" value="<?php echo esc_attr( $remote['sha'] ); ?>">
 							<?php wp_nonce_field( 'shahd_update_install' ); ?>
 							<button type="submit" class="button button-primary button-hero" onclick="return confirm('قبل از نصب، از قالب فعلی نسخهٔ پشتیبان ساخته می‌شود. ادامه می‌دهید؟');">نصب به‌روزرسانی</button>
+						</form>
+					<?php elseif ( $remote ) : ?>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+							<input type="hidden" name="action" value="shahd_update_install">
+							<input type="hidden" name="force" value="1">
+							<?php wp_nonce_field( 'shahd_update_install' ); ?>
+							<button type="submit" class="button button-secondary" onclick="return confirm('فایل‌های قالب دوباره از آخرین کامیت مخزن نصب می‌شوند. ادامه می‌دهید؟');">بازنصب اجباری</button>
 						</form>
 					<?php endif; ?>
 				</div>
@@ -799,6 +954,17 @@ function shahd_update_render_page() {
 				</table>
 
 				<p class="submit"><button type="submit" class="button button-primary">ذخیرهٔ تنظیمات</button></p>
+			</form>
+		</div>
+
+		<div class="shahd-update-card">
+			<h2>آپلود دستی بستهٔ به‌روزرسانی</h2>
+			<p class="shahd-update-muted">اگر به‌روزرسانی خودکار به هر دلیلی انجام نشد، فایل ZIP کامل قالب را اینجا آپلود کنید. ساختار فایل باید مانند مخزن باشد (فایل <code>style.css</code> در ریشهٔ بسته). قبل از نصب، نسخهٔ پشتیبان ساخته می‌شود.</p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" enctype="multipart/form-data">
+				<input type="hidden" name="action" value="shahd_update_upload_zip">
+				<?php wp_nonce_field( 'shahd_update_upload_zip' ); ?>
+				<p><input type="file" name="theme_zip" accept=".zip,application/zip" required></p>
+				<p class="submit"><button type="submit" class="button button-primary">آپلود و نصب ZIP</button></p>
 			</form>
 		</div>
 	</div>

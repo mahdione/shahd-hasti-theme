@@ -7,7 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SHAHD_VERSION', '1.0.0' );
+define( 'SHAHD_VERSION', '1.2.0' );
+define( 'SHAHD_BUILD', '2026-12-03-contact-messages' );
 define( 'SHAHD_DIR', get_template_directory() );
 define( 'SHAHD_URI', get_template_directory_uri() );
 

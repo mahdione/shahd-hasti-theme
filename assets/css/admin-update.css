@@ -28,3 +28,5 @@
  .shahd-update-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .shahd-update-wrap .form-table th{width:auto}
 }
+.shahd-file-ok{color:#007017}
+.shahd-file-bad{color:#b32d2e}
