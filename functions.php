@@ -13,6 +13,7 @@ define( 'SHAHD_URI', get_template_directory_uri() );
 
 require_once SHAHD_DIR . '/inc/contact.php';
 require_once SHAHD_DIR . '/inc/woocommerce.php';
+require_once SHAHD_DIR . '/inc/updater.php';
 
 /**
  * Theme setup.

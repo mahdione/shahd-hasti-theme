@@ -1,0 +1,30 @@
+/* Shahd Hasti — GitHub updater admin screen. */
+.shahd-update-wrap{max-width:1080px}
+.shahd-update-intro{max-width:820px;color:#50575e;line-height:1.8;margin:12px 0 20px}
+.shahd-update-card{background:#fff;border:1px solid #dcdcde;border-radius:10px;padding:20px 24px;margin:18px 0;box-shadow:0 1px 2px #0000000a}
+.shahd-update-card h2{margin:0 0 12px;font-size:1.25rem}
+.shahd-update-status-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.shahd-update-status-row h2{margin-bottom:4px}
+.shahd-update-muted{color:#646970;margin:4px 0;line-height:1.7}
+.shahd-update-small{font-size:.85rem}
+.shahd-badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:700;white-space:nowrap}
+.shahd-badge-success{background:#edfaef;color:#007017;border:1px solid #b8e6bf}
+.shahd-badge-warning{background:#fff8e5;color:#8a6100;border:1px solid #f0d38a}
+.shahd-badge-error{background:#fcf0f0;color:#b32d2e;border:1px solid #f0b8b8}
+.shahd-update-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0;padding:14px 0;border-block:1px solid #f0f0f1}
+.shahd-update-grid>div{min-width:0}
+.shahd-update-grid strong{display:block;margin-top:4px;font-size:1rem;direction:ltr;text-align:right}
+.shahd-update-label{display:block;color:#646970;font-size:.82rem}
+.shahd-update-commit{background:#f6f7f7;border:1px solid #f0f0f1;border-radius:8px;padding:12px 15px;margin:4px 0 18px}
+.shahd-update-commit-message{font-weight:600;margin:4px 0;line-height:1.7;word-break:break-word}
+.shahd-update-commit p{margin:2px 0 0}
+.shahd-update-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.shahd-update-actions form{display:inline-flex;margin:0}
+.shahd-update-actions .button-hero{display:inline-flex;align-items:center;min-height:42px;padding-inline:22px}
+.shahd-update-wrap .form-table th{width:210px}
+.shahd-update-wrap input[type=password],.shahd-update-wrap input[type=text]{min-height:38px}
+.shahd-update-wrap code{background:#f0f0f1;padding:2px 6px;border-radius:4px;direction:ltr;display:inline-block}
+@media(max-width:782px){
+ .shahd-update-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .shahd-update-wrap .form-table th{width:auto}
+}
