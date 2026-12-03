@@ -468,3 +468,169 @@ function shahd_print_notices() {
 		echo '</div>';
 	}
 }
+
+/**
+ * Checkout progress steps.
+ *
+ * @param int $active Active step number.
+ */
+function shahd_checkout_steps_markup( $active = 1 ) {
+	$steps = array(
+		1 => array(
+			'label' => 'سبد خرید',
+			'url'   => wc_get_cart_url(),
+		),
+		2 => array(
+			'label' => 'تکمیل سفارش',
+			'url'   => wc_get_checkout_url(),
+		),
+		3 => array(
+			'label' => 'تأیید سفارش',
+			'url'   => '',
+		),
+	);
+
+	echo '<ol class="shahd-steps" aria-label="مراحل خرید">';
+	foreach ( $steps as $number => $step ) {
+		$class = 'shahd-step';
+		if ( $number === $active ) {
+			$class .= ' is-active';
+		} elseif ( $number < $active ) {
+			$class .= ' is-done';
+		}
+		echo '<li class="' . esc_attr( $class ) . '">';
+		echo '<span class="shahd-step-index">' . esc_html( shahd_fa_digits( $number ) ) . '</span>';
+		if ( $step['url'] && $number !== $active ) {
+			echo '<a href="' . esc_url( $step['url'] ) . '">' . esc_html( $step['label'] ) . '</a>';
+		} else {
+			echo '<span>' . esc_html( $step['label'] ) . '</span>';
+		}
+		echo '</li>';
+	}
+	echo '</ol>';
+}
+
+/**
+ * Cart page top bar with steps and a continue-shopping option.
+ */
+function shahd_cart_page_top() {
+	$count = ( WC()->cart ) ? WC()->cart->get_cart_contents_count() : 0;
+	echo '<div class="shahd-cart-top">';
+	shahd_checkout_steps_markup( 1 );
+	echo '<div class="shahd-cart-top-actions">';
+	echo '<span class="shahd-cart-top-count">' . esc_html( shahd_fa_digits( $count ) ) . ' قلم در سبد</span>';
+	echo '<a class="shahd-continue" href="' . esc_url( shahd_shop_url() ) . '">ادامه خرید <span aria-hidden="true">←</span></a>';
+	echo '</div>';
+	echo '</div>';
+}
+add_action( 'woocommerce_before_cart', 'shahd_cart_page_top', 5 );
+
+/**
+ * Checkout page progress steps.
+ */
+function shahd_checkout_page_top() {
+	echo '<div class="shahd-checkout-top">';
+	shahd_checkout_steps_markup( 2 );
+	echo '</div>';
+}
+add_action( 'woocommerce_before_checkout_form', 'shahd_checkout_page_top', 5 );
+
+/**
+ * Add practical notes under cart totals.
+ */
+function shahd_cart_totals_extras() {
+	if ( ! WC()->cart ) {
+		return;
+	}
+	$remaining = 2000000 - (float) WC()->cart->get_subtotal();
+	echo '<div class="shahd-cart-assurance">';
+	if ( $remaining > 0 ) {
+		echo '<p><span class="shahd-cart-assurance-icon" aria-hidden="true">✦</span> برای ارسال رایگان، ' . wp_kses_post( wc_price( $remaining ) ) . ' دیگر خرید کنید.</p>';
+	} else {
+		echo '<p><span class="shahd-cart-assurance-icon" aria-hidden="true">✓</span> ارسال سفارش شما رایگان است.</p>';
+	}
+	echo '<p><span class="shahd-cart-assurance-icon" aria-hidden="true">✓</span> پرداخت در محل و بسته‌بندی ایمن.</p>';
+	echo '</div>';
+}
+add_action( 'woocommerce_after_cart_totals', 'shahd_cart_totals_extras' );
+
+/**
+ * Notes and back-to-cart link under the checkout order summary.
+ */
+function shahd_checkout_summary_note() {
+	echo '<div class="shahd-checkout-assurance">';
+	echo '<p><span aria-hidden="true">✓</span> اطلاعات شما فقط برای پردازش سفارش استفاده می‌شود.</p>';
+	echo '<a class="textlink" href="' . esc_url( wc_get_cart_url() ) . '">بازگشت به سبد خرید</a>';
+	echo '</div>';
+}
+add_action( 'woocommerce_review_order_after_submit', 'shahd_checkout_summary_note' );
+
+/**
+ * Only Iran is supported; inherit the store country and remove the field.
+ *
+ * @param array $fields Checkout fields.
+ * @return array
+ */
+function shahd_checkout_remove_country_field( $fields ) {
+	unset( $fields['billing']['billing_country'] );
+	unset( $fields['shipping']['shipping_country'] );
+	return $fields;
+}
+add_filter( 'woocommerce_checkout_fields', 'shahd_checkout_remove_country_field' );
+
+/**
+ * Default checkout country.
+ *
+ * @return string
+ */
+function shahd_checkout_default_country() {
+	return 'IR';
+}
+add_filter( 'default_checkout_billing_country', 'shahd_checkout_default_country' );
+add_filter( 'default_checkout_shipping_country', 'shahd_checkout_default_country' );
+
+/**
+ * Ensure posted checkout data always has the Iran country.
+ *
+ * @param array $data Posted data.
+ * @return array
+ */
+function shahd_checkout_posted_country( $data ) {
+	$data['billing_country']  = 'IR';
+	$data['shipping_country'] = 'IR';
+	return $data;
+}
+add_filter( 'woocommerce_checkout_posted_data', 'shahd_checkout_posted_country' );
+
+/**
+ * Prefer free shipping when the cart qualifies for it.
+ *
+ * @param string $chosen_method    Chosen method ID.
+ * @param array  $available_methods Available rates.
+ * @param array  $package          Package.
+ * @return string
+ */
+function shahd_prefer_free_shipping( $chosen_method, $available_methods, $package ) {
+	if ( ! WC()->cart || WC()->cart->get_subtotal() < 2000000 ) {
+		return $chosen_method;
+	}
+	foreach ( (array) $available_methods as $rate ) {
+		if ( isset( $rate->method_id ) && 'free_shipping' === $rate->method_id ) {
+			return $rate->id;
+		}
+	}
+	return $chosen_method;
+}
+add_filter( 'woocommerce_shipping_chosen_method', 'shahd_prefer_free_shipping', 10, 3 );
+
+/**
+ * Small service highlights below cart items.
+ */
+function shahd_cart_benefits() {
+	echo '<div class="shahd-cart-benefits">';
+	echo '<div><span aria-hidden="true">✦</span><strong>ارسال به سراسر ایران</strong><p>سفارش‌ها با بسته‌بندی محافظ ارسال می‌شوند.</p></div>';
+	echo '<div><span aria-hidden="true">✓</span><strong>بسته‌بندی ایمن</strong><p>شیشه‌ها در بسته‌بندی چندلایه قرار می‌گیرند.</p></div>';
+	echo '<div><span aria-hidden="true">☎</span><strong>پشتیبانی خرید</strong><p>برای انتخاب عسل مناسب، با ما تماس بگیرید.</p></div>';
+	echo '</div>';
+}
+add_action( 'woocommerce_after_cart_table', 'shahd_cart_benefits' );

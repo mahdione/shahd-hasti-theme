@@ -44,17 +44,14 @@ if ( 'sent' === $status ) {
 
 				<div class="contact-name-row">
 					<div>
-						<label for="contact-first-name">نام</label>
-						<input id="contact-first-name" name="first_name" autocomplete="given-name" required maxlength="80">
+						<label for="contact-full-name">نام و نام خانوادگی</label>
+						<input id="contact-full-name" name="full_name" autocomplete="name" required maxlength="160">
 					</div>
 					<div>
-						<label for="contact-last-name">نام خانوادگی</label>
-						<input id="contact-last-name" name="last_name" autocomplete="family-name" required maxlength="80">
+						<label for="contact-phone">شماره تماس</label>
+						<input id="contact-phone" name="phone" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" required maxlength="30" placeholder="0912 123 4567">
 					</div>
 				</div>
-
-				<label for="contact-phone">شماره تماس</label>
-				<input id="contact-phone" name="phone" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" required maxlength="30" placeholder="0912 123 4567">
 
 				<label for="contact-body">پیغام</label>
 				<textarea id="contact-body" name="message" rows="5" required maxlength="3000"></textarea>

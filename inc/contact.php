@@ -141,10 +141,13 @@ function shahd_contact_unread_count() {
  * @return string
  */
 function shahd_contact_sender_name( $post_id ) {
-	$first = get_post_meta( $post_id, '_shahd_first_name', true );
-	$last  = get_post_meta( $post_id, '_shahd_last_name', true );
-	$name  = trim( $first . ' ' . $last );
+	$name = get_post_meta( $post_id, '_shahd_full_name', true );
 
+	if ( ! $name ) {
+		$first = get_post_meta( $post_id, '_shahd_first_name', true );
+		$last  = get_post_meta( $post_id, '_shahd_last_name', true );
+		$name  = trim( $first . ' ' . $last );
+	}
 	if ( ! $name ) {
 		$name = get_post_meta( $post_id, '_shahd_name', true );
 	}
@@ -214,22 +217,20 @@ function shahd_handle_contact_form() {
 		exit;
 	}
 
-	$first_name = isset( $_POST['first_name'] ) ? sanitize_text_field( wp_unslash( $_POST['first_name'] ) ) : '';
-	$last_name  = isset( $_POST['last_name'] ) ? sanitize_text_field( wp_unslash( $_POST['last_name'] ) ) : '';
-	$phone_raw  = isset( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
-	$phone      = shahd_contact_normalize_phone( $phone_raw );
-	$message    = isset( $_POST['message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['message'] ) ) : '';
+	$full_name = isset( $_POST['full_name'] ) ? sanitize_text_field( wp_unslash( $_POST['full_name'] ) ) : '';
+	$phone_raw = isset( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
+	$phone     = shahd_contact_normalize_phone( $phone_raw );
+	$message   = isset( $_POST['message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['message'] ) ) : '';
 
 	$digits = preg_replace( '/\D+/', '', $phone );
-	if ( ! $first_name || ! $last_name || ! $phone || strlen( $digits ) < 7 || mb_strlen( $message ) < 5 ) {
+	if ( ! $full_name || ! $phone || strlen( $digits ) < 7 || mb_strlen( $message ) < 5 ) {
 		wp_safe_redirect( add_query_arg( 'contact', 'invalid', $redirect ) . '#contact-form' );
 		exit;
 	}
 
-	$first_name = mb_substr( $first_name, 0, 80 );
-	$last_name  = mb_substr( $last_name, 0, 80 );
-	$message    = mb_substr( $message, 0, 3000 );
-	$title      = trim( $first_name . ' ' . $last_name );
+	$full_name = mb_substr( $full_name, 0, 160 );
+	$message   = mb_substr( $message, 0, 3000 );
+	$title     = $full_name;
 
 	$post_id = wp_insert_post(
 		array(
@@ -250,8 +251,7 @@ function shahd_handle_contact_form() {
 	$page_url  = isset( $_POST['page_url'] ) ? esc_url_raw( wp_unslash( $_POST['page_url'] ) ) : $referer;
 	$user_id   = get_current_user_id();
 	$meta_data = array(
-		'_shahd_first_name'   => $first_name,
-		'_shahd_last_name'    => $last_name,
+		'_shahd_full_name'    => $full_name,
 		'_shahd_phone'        => $phone,
 		'_shahd_phone_input'  => mb_substr( $phone_raw, 0, 30 ),
 		'_shahd_message'      => $message,
@@ -271,9 +271,8 @@ function shahd_handle_contact_form() {
 	}
 
 	$mail_body = sprintf(
-		"پیام تازه از فرم تماس شهد هستی\n\nنام: %s %s\nشماره تماس: %s\nIP: %s\nصفحه: %s\nزمان: %s\n\n%s\n\nمشاهده در پیشخوان: %s\n",
-		$first_name,
-		$last_name,
+		"پیام تازه از فرم تماس شهد هستی\n\nنام و نام خانوادگی: %s\nشماره تماس: %s\nIP: %s\nصفحه: %s\nزمان: %s\n\n%s\n\nمشاهده در پیشخوان: %s\n",
+		$full_name,
 		$phone,
 		shahd_contact_ip() ? shahd_contact_ip() : '—',
 		$page_url ? $page_url : '—',
@@ -598,8 +597,13 @@ add_action( 'add_meta_boxes', 'shahd_message_add_meta_box' );
  */
 function shahd_message_details_box( $post ) {
 	$message   = get_post_meta( $post->ID, '_shahd_message', true );
-	$first     = get_post_meta( $post->ID, '_shahd_first_name', true );
-	$last      = get_post_meta( $post->ID, '_shahd_last_name', true );
+	$full_name = get_post_meta( $post->ID, '_shahd_full_name', true );
+	if ( ! $full_name ) {
+		$full_name = trim( get_post_meta( $post->ID, '_shahd_first_name', true ) . ' ' . get_post_meta( $post->ID, '_shahd_last_name', true ) );
+	}
+	if ( ! $full_name ) {
+		$full_name = get_post_meta( $post->ID, '_shahd_name', true );
+	}
 	$phone     = shahd_contact_phone( $post->ID );
 	$email     = get_post_meta( $post->ID, '_shahd_email', true );
 	$unread    = shahd_contact_is_unread( $post->ID );
@@ -626,8 +630,7 @@ function shahd_message_details_box( $post ) {
 		<div class="shahd-msg-message"><?php echo nl2br( esc_html( $message ) ); ?></div>
 
 		<dl class="shahd-msg-grid">
-			<div><dt>نام</dt><dd><?php echo esc_html( $first ? $first : '—' ); ?></dd></div>
-			<div><dt>نام خانوادگی</dt><dd><?php echo esc_html( $last ? $last : '—' ); ?></dd></div>
+			<div><dt>نام و نام خانوادگی</dt><dd><?php echo esc_html( $full_name ? $full_name : '—' ); ?></dd></div>
 			<div><dt>شماره تماس</dt><dd><?php echo $phone ? '<a href="' . esc_url( 'tel:' . $phone ) . '" dir="ltr">' . esc_html( $phone ) . '</a>' : '—'; ?></dd></div>
 			<div><dt>ایمیل (نسخهٔ قبلی)</dt><dd><?php echo $email ? esc_html( $email ) : '—'; ?></dd></div>
 			<div><dt>تاریخ ارسال</dt><dd><?php echo $submitted ? esc_html( wp_date( 'Y/m/d H:i', $submitted ) ) : esc_html( get_the_date( 'Y/m/d H:i', $post ) ); ?></dd></div>
