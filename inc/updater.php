@@ -768,7 +768,7 @@ function shahd_update_file_status() {
 
 	return array(
 		'messages'     => false !== strpos( $contact_code, 'shahd_contact_unread_count' ),
-		'contact_form' => false !== strpos( $form_code, 'contact-first-name' ),
+		'contact_form' => false !== strpos( $form_code, 'contact-full-name' ),
 		'demo'         => false !== strpos( $read( 'inc/demo-content.php' ), 'shahd_demo_import' ),
 		'build'        => defined( 'SHAHD_BUILD' ) ? SHAHD_BUILD : '',
 		'folder'       => basename( $dir ),
