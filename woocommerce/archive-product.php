@@ -37,7 +37,7 @@ if ( ! $description ) {
 			<p><?php echo wp_kses_post( wp_strip_all_tags( $description ) ); ?></p>
 		</div>
 		<div class="mast-art">
-			<img src="<?php echo esc_url( shahd_asset( 'img/stage-0.webp' ) ); ?>" alt="" loading="lazy">
+			<img src="<?php echo esc_url( shahd_asset( 'img/stage-0-480.webp' ) ); ?>" srcset="<?php echo esc_url( shahd_asset( 'img/stage-0-320.webp' ) ); ?> 320w, <?php echo esc_url( shahd_asset( 'img/stage-0-480.webp' ) ); ?> 480w, <?php echo esc_url( shahd_asset( 'img/stage-0.webp' ) ); ?> 627w" sizes="(max-width: 760px) 42vw, 245px" alt="" width="627" height="627" fetchpriority="high" decoding="async">
 		</div>
 	</section>
 

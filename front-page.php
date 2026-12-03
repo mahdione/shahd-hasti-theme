@@ -34,8 +34,9 @@ $latest_posts = new WP_Query(
 );
 ?>
 <main id="main">
+	<nav class="crumb screen-reader-text" aria-label="مسیر صفحه"><span aria-current="page">خانه</span></nav>
 	<section class="hero" aria-labelledby="headline">
-		<img class="landscape" src="<?php echo esc_url( shahd_asset( 'img/mountain.webp' ) ); ?>" alt="شیشهٔ عسل شهد هستی روی صخره‌ای در کوهستان طلایی" fetchpriority="high">
+		<img class="landscape" src="<?php echo esc_url( shahd_asset( 'img/mountain-1200.webp' ) ); ?>" srcset="<?php echo esc_attr( shahd_hero_srcset() ); ?>" sizes="100vw" width="1536" height="1024" alt="شیشهٔ عسل شهد هستی روی صخره‌ای در کوهستان طلایی" fetchpriority="high" decoding="async">
 		<div class="hero-text">
 			<div class="eyebrow"><i></i> عسل طبیعی کوهستان</div>
 			<h1 id="headline">از دل کوهستان،<br>تا سفره‌ی شما.</h1>
@@ -89,7 +90,7 @@ $latest_posts = new WP_Query(
 					?>
 					<article class="journal-card">
 						<a class="journal-link" href="<?php the_permalink(); ?>">
-							<?php shahd_plate_image( get_the_ID(), 'medium_large' ); ?>
+							<?php shahd_plate_image( get_the_ID(), 'medium_large', '', array( 'loading' => 'lazy', 'sizes' => '(max-width: 860px) 35vw, 28vw' ) ); ?>
 							<div class="journal-copy">
 								<span class="category"><?php echo esc_html( shahd_primary_category( get_the_ID() ) ); ?></span>
 								<h3><?php the_title(); ?></h3>

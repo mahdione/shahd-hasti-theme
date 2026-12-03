@@ -41,6 +41,9 @@ get_header( 'shop' );
 									'class'       => 'gallery-image' . ( $is_first ? ' visible' : ' landscape-shot' ),
 									'alt'         => $alt ? $alt : $product->get_name(),
 									'aria-hidden' => $is_first ? 'false' : 'true',
+									'sizes'       => '(max-width: 760px) 90vw, 50vw',
+									'loading'     => $is_first ? 'eager' : 'lazy',
+									'fetchpriority' => $is_first ? 'high' : 'auto',
 								)
 							); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 							?>

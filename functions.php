@@ -7,8 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SHAHD_VERSION', '1.3.1' );
-define( 'SHAHD_BUILD', '2026-12-03-cart-checkout-2' );
+define( 'SHAHD_VERSION', '1.4.0' );
+define( 'SHAHD_BUILD', '2026-12-03-performance-seo' );
 define( 'SHAHD_DIR', get_template_directory() );
 define( 'SHAHD_URI', get_template_directory_uri() );
 
@@ -16,6 +16,7 @@ require_once SHAHD_DIR . '/inc/contact.php';
 require_once SHAHD_DIR . '/inc/woocommerce.php';
 require_once SHAHD_DIR . '/inc/updater.php';
 require_once SHAHD_DIR . '/inc/demo-content.php';
+require_once SHAHD_DIR . '/inc/seo.php';
 
 /**
  * Theme setup.
@@ -106,28 +107,62 @@ function shahd_assets() {
 	) );
 
 	if ( is_front_page() || is_page_template( 'page-templates/journey.php' ) ) {
-		wp_enqueue_script( 'shahd-gsap', SHAHD_URI . '/assets/js/gsap.min.js', array(), '3.12.5', true );
-		wp_enqueue_script( 'shahd-scrolltrigger', SHAHD_URI . '/assets/js/ScrollTrigger.min.js', array( 'shahd-gsap' ), '3.12.5', true );
-		wp_enqueue_script( 'shahd-journey', SHAHD_URI . '/assets/js/journey.js', array( 'shahd-gsap', 'shahd-scrolltrigger' ), $version, true );
+		$journey_deps = array();
+		if ( ! wp_is_mobile() ) {
+			wp_enqueue_script(
+				'shahd-gsap',
+				SHAHD_URI . '/assets/js/gsap.min.js',
+				array(),
+				'3.12.5',
+				array(
+					'strategy'  => 'defer',
+					'in_footer' => true,
+				)
+			);
+			wp_enqueue_script(
+				'shahd-scrolltrigger',
+				SHAHD_URI . '/assets/js/ScrollTrigger.min.js',
+				array( 'shahd-gsap' ),
+				'3.12.5',
+				array(
+					'strategy'  => 'defer',
+					'in_footer' => true,
+				)
+			);
+			$journey_deps = array( 'shahd-gsap', 'shahd-scrolltrigger' );
+		}
+
+		wp_enqueue_script(
+			'shahd-journey',
+			SHAHD_URI . '/assets/js/journey.js',
+			$journey_deps,
+			$version,
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
 		wp_localize_script( 'shahd-journey', 'shahdJourney', shahd_journey_data() );
 	}
 }
 add_action( 'wp_enqueue_scripts', 'shahd_assets' );
 
 /**
- * Head assets: font preload, theme colour.
+ * Meta description for the current request.
+ *
+ * @return string
  */
-function shahd_head_assets() {
-	echo '<meta name="theme-color" content="#ffdf87">' . "\n";
-	echo '<link rel="preload" href="' . esc_url( SHAHD_URI . '/assets/fonts/Estedad-arabic.woff2' ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
-	echo '<link rel="preload" href="' . esc_url( SHAHD_URI . '/assets/fonts/Estedad-latin.woff2' ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
-	if ( is_front_page() ) {
-		echo '<link rel="preload" href="' . esc_url( SHAHD_URI . '/assets/img/mountain.webp' ) . '" as="image">' . "\n";
-	}
-
+function shahd_meta_description() {
 	$description = '';
+
 	if ( is_front_page() ) {
 		$description = 'از شکوفه تا شیشه، مسیر عسل کوهستان را دنبال کنید و عسل دلخواهتان را انتخاب کنید.';
+	} elseif ( function_exists( 'is_cart' ) && is_cart() ) {
+		$description = 'سبد خرید شهد هستی؛ اقلام انتخابی خود را بررسی کنید و سفارش عسل طبیعی کوهستان را تکمیل کنید.';
+	} elseif ( function_exists( 'is_checkout' ) && is_checkout() ) {
+		$description = 'تکمیل سفارش عسل طبیعی شهد هستی؛ اطلاعات ارسال و پرداخت را وارد کنید.';
+	} elseif ( function_exists( 'is_account_page' ) && is_account_page() ) {
+		$description = 'حساب کاربری شهد هستی؛ سفارش‌ها و اطلاعات حساب خود را مدیریت کنید.';
 	} elseif ( is_singular() ) {
 		$description = get_the_excerpt();
 		if ( ! $description ) {
@@ -139,16 +174,112 @@ function shahd_head_assets() {
 	} elseif ( is_home() ) {
 		$blog_id     = (int) get_option( 'page_for_posts' );
 		$description = $blog_id ? get_post_field( 'post_excerpt', $blog_id ) : '';
+	} elseif ( is_404() ) {
+		$description = 'صفحهٔ موردنظر پیدا نشد.';
 	}
 	if ( ! $description ) {
 		$description = get_bloginfo( 'description' );
 	}
-	$description = wp_trim_words( wp_strip_all_tags( $description ), 32, '…' );
+
+	return wp_trim_words( wp_strip_all_tags( $description ), 32, '…' );
+}
+
+/**
+ * Preload the most likely LCP image for the current request.
+ */
+function shahd_preload_lcp_image() {
+	if ( is_front_page() ) {
+		printf(
+			'<link rel="preload" as="image" href="%s" imagesrcset="%s" imagesizes="100vw" fetchpriority="high">' . "\n",
+			esc_url( shahd_asset( 'img/mountain-1200.webp' ) ),
+			esc_attr( shahd_hero_srcset() )
+		);
+		return;
+	}
+
+	if ( function_exists( 'is_shop' ) && ( is_shop() || is_product_category() || is_product_tag() ) ) {
+		printf(
+			'<link rel="preload" as="image" href="%s" imagesrcset="%s" imagesizes="(max-width: 760px) 42vw, 245px" fetchpriority="high">' . "\n",
+			esc_url( shahd_asset( 'img/stage-0-480.webp' ) ),
+			esc_attr( shahd_asset( 'img/stage-0-320.webp' ) . ' 320w, ' . shahd_asset( 'img/stage-0-480.webp' ) . ' 480w, ' . shahd_asset( 'img/stage-0.webp' ) . ' 627w' )
+		);
+		return;
+	}
+
+	if ( is_page_template( 'page-templates/about.php' ) ) {
+		printf(
+			'<link rel="preload" as="image" href="%s" imagesrcset="%s" imagesizes="100vw" fetchpriority="high">' . "\n",
+			esc_url( shahd_asset( 'img/mountain-1200.webp' ) ),
+			esc_attr( shahd_hero_srcset() )
+		);
+		return;
+	}
+
+	$image_id = 0;
+	if ( function_exists( 'is_product' ) && is_product() ) {
+		$product = wc_get_product( get_the_ID() );
+		if ( $product ) {
+			$image_id = $product->get_image_id();
+		}
+	} elseif ( is_singular( 'post' ) ) {
+		$image_id = get_post_thumbnail_id();
+	} elseif ( is_home() ) {
+		$latest = get_posts( array( 'numberposts' => 1, 'post_status' => 'publish' ) );
+		if ( $latest ) {
+			$image_id = get_post_thumbnail_id( $latest[0] );
+		}
+	}
+
+	if ( $image_id ) {
+		$src    = wp_get_attachment_image_url( $image_id, 'large' );
+		$srcset = wp_get_attachment_image_srcset( $image_id, 'large' );
+		$sizes  = ( function_exists( 'is_product' ) && is_product() ) ? '(max-width: 760px) 90vw, 50vw' : '(max-width: 760px) 100vw, 50vw';
+		if ( $src ) {
+			printf(
+				'<link rel="preload" as="image" href="%s"%s fetchpriority="high">' . "\n",
+				esc_url( $src ),
+				$srcset ? ' imagesrcset="' . esc_attr( $srcset ) . '" imagesizes="' . esc_attr( $sizes ) . '"' : ''
+			);
+		}
+	}
+}
+
+/**
+ * Head assets: font preloads, LCP image and description.
+ */
+function shahd_head_assets() {
+	echo '<meta name="theme-color" content="#ffdf87">' . "\n";
+	printf(
+		'<link rel="preload" as="style" href="%s">' . "\n",
+		esc_url( add_query_arg( 'ver', (string) filemtime( SHAHD_DIR . '/style.css' ), get_stylesheet_uri() ) )
+	);
+	echo '<link rel="preload" href="' . esc_url( SHAHD_URI . '/assets/fonts/Estedad-arabic.woff2' ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+
+	shahd_preload_lcp_image();
+
+	$description = shahd_meta_description();
 	if ( $description ) {
 		echo '<meta name="description" content="' . esc_attr( $description ) . '">' . "\n";
 	}
 }
 add_action( 'wp_head', 'shahd_head_assets', 1 );
+
+/**
+ * Responsive srcset for the hero image.
+ *
+ * @return string
+ */
+function shahd_hero_srcset() {
+	return implode(
+		', ',
+		array(
+			shahd_asset( 'img/mountain-480.webp' ) . ' 480w',
+			shahd_asset( 'img/mountain-800.webp' ) . ' 800w',
+			shahd_asset( 'img/mountain-1200.webp' ) . ' 1200w',
+			shahd_asset( 'img/mountain.webp' ) . ' 1536w',
+		)
+	);
+}
 
 /**
  * Return a theme asset URL.
@@ -263,9 +394,8 @@ function shahd_brand( $link = true ) {
 	$mark = '<svg aria-hidden="true"><use href="#mount"/></svg><span><b>' . esc_html( $name ) . '</b><small>SHAHD HASTI</small></span>';
 	if ( $link ) {
 		printf(
-			'<a class="brand" href="%1$s" aria-label="%2$s، خانه">%3$s</a>',
+			'<a class="brand" href="%1$s">%2$s</a>',
 			esc_url( home_url( '/' ) ),
-			esc_attr( $name ),
 			$mark // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		);
 		return;
@@ -333,15 +463,21 @@ function shahd_footer_menu_fallback() {
 }
 
 /**
- * Breadcrumb matching the static design.
+ * Breadcrumb items used by the visual breadcrumb and schema.
+ *
+ * @return array<int,array{label:string,url?:string}>
  */
-function shahd_breadcrumb() {
-	$crumbs = array();
-
-	$crumbs[] = array(
-		'label' => 'خانه',
-		'url'   => home_url( '/' ),
+function shahd_breadcrumb_items() {
+	$crumbs = array(
+		array(
+			'label' => 'خانه',
+			'url'   => home_url( '/' ),
+		),
 	);
+
+	if ( is_front_page() ) {
+		return $crumbs;
+	}
 
 	if ( function_exists( 'is_woocommerce' ) && ( is_shop() || is_product_category() || is_product_tag() || is_product() ) ) {
 		$crumbs[] = array(
@@ -366,13 +502,34 @@ function shahd_breadcrumb() {
 			'label' => 'بلاگ',
 			'url'   => shahd_blog_url(),
 		);
-		$crumbs[] = array( 'label' => wp_strip_all_tags( get_the_archive_title() ) );
+		if ( is_category() ) {
+			$archive_label = single_cat_title( '', false );
+		} elseif ( is_tag() ) {
+			$archive_label = single_tag_title( '', false );
+		} elseif ( is_author() ) {
+			$archive_label = get_the_author();
+		} else {
+			$archive_label = wp_strip_all_tags( get_the_archive_title() );
+		}
+		$crumbs[] = array( 'label' => $archive_label );
 	} elseif ( is_search() ) {
 		$crumbs[] = array( 'label' => 'جست‌وجو: ' . get_search_query() );
 	} elseif ( is_404() ) {
 		$crumbs[] = array( 'label' => 'صفحه پیدا نشد' );
 	} elseif ( is_page() ) {
 		$crumbs[] = array( 'label' => get_the_title() );
+	}
+
+	return $crumbs;
+}
+
+/**
+ * Breadcrumb matching the static design.
+ */
+function shahd_breadcrumb() {
+	$crumbs = shahd_breadcrumb_items();
+	if ( ! $crumbs ) {
+		return;
 	}
 
 	echo '<nav class="crumb" aria-label="مسیر صفحه">';
@@ -407,14 +564,23 @@ function shahd_primary_category( $post_id = 0 ) {
  * @param int    $post_id Post ID.
  * @param string $size Image size.
  * @param string $class Extra class.
+ * @param array  $attr  Extra image attributes.
  */
-function shahd_plate_image( $post_id = 0, $size = 'large', $class = '' ) {
+function shahd_plate_image( $post_id = 0, $size = 'large', $class = '', $attr = array() ) {
 	$post_id = $post_id ? $post_id : get_the_ID();
+	$attr    = wp_parse_args(
+		$attr,
+		array(
+			'alt'      => get_the_title( $post_id ),
+			'decoding' => 'async',
+		)
+	);
 	echo '<div class="plate ' . esc_attr( $class ) . '">';
 	if ( has_post_thumbnail( $post_id ) ) {
-		echo get_the_post_thumbnail( $post_id, $size, array( 'alt' => esc_attr( get_the_title( $post_id ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo get_the_post_thumbnail( $post_id, $size, $attr ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	} else {
-		echo '<img src="' . esc_url( shahd_asset( 'img/stage-0.webp' ) ) . '" alt="" loading="lazy">';
+		$loading = isset( $attr['loading'] ) ? $attr['loading'] : 'lazy';
+		echo '<img src="' . esc_url( shahd_asset( 'img/stage-0.webp' ) ) . '" alt="" loading="' . esc_attr( $loading ) . '" decoding="async" width="627" height="627">';
 	}
 	echo '</div>';
 }

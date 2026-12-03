@@ -3,16 +3,14 @@
 	'use strict';
 
 	var data = window.shahdJourney;
-	if (!data || typeof window.gsap === 'undefined' || typeof window.ScrollTrigger === 'undefined') return;
+	if (!data) return;
 
 	var stages = data.stages || [];
 	var stops = document.querySelector('.stops');
 	var frames = Array.prototype.slice.call(document.querySelectorAll('.frame-stack .frame'));
 	if (!stops || !frames.length || !stages.length) return;
 
-	var gsap = window.gsap;
-	var ScrollTrigger = window.ScrollTrigger;
-	gsap.registerPlugin(ScrollTrigger);
+	var hasMotion = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
 
 	var stageButtons;
 	var active = -1;
@@ -58,10 +56,25 @@
 		});
 		frames.forEach(function (frame, frameIndex) {
 			frame.setAttribute('aria-hidden', frameIndex === index ? 'false' : 'true');
+			if (!hasMotion) {
+				frame.style.opacity = frameIndex === index ? 1 : 0;
+			}
 		});
 	}
 
 	selectStage(0);
+
+	if (!hasMotion) {
+		stops.addEventListener('click', function (event) {
+			var button = event.target.closest('[data-stage]');
+			if (button) selectStage(Number(button.getAttribute('data-stage')));
+		});
+		return;
+	}
+
+	var gsap = window.gsap;
+	var ScrollTrigger = window.ScrollTrigger;
+	gsap.registerPlugin(ScrollTrigger);
 
 	var motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -89,7 +102,11 @@
 	}
 
 	var animationContext = gsap.matchMedia();
-	animationContext.add(
+	var canPin = window.innerWidth > 760;
+	if ( ! canPin ) {
+		paintJourney(0);
+	}
+	if ( canPin ) animationContext.add(
 		{
 			normal: '(prefers-reduced-motion: no-preference)',
 			reduced: '(prefers-reduced-motion: reduce)'
@@ -111,6 +128,7 @@
 					pin: '.journey-pin',
 					scrub: context.conditions.reduced ? true : 0.85,
 					anticipatePin: 1,
+					pinSpacing: false,
 					invalidateOnRefresh: true
 				}
 			});

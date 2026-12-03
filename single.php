@@ -47,7 +47,7 @@ get_header();
 						<p><?php echo esc_html( get_the_excerpt() ); ?></p>
 					<?php endif; ?>
 				</div>
-				<?php shahd_plate_image( get_the_ID(), 'large' ); ?>
+				<?php shahd_plate_image( get_the_ID(), 'large', '', array( 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '(max-width: 760px) 100vw, 50vw' ) ); ?>
 			</header>
 			<div class="prose">
 				<?php the_content(); ?>

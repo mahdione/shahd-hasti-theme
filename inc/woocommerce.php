@@ -189,7 +189,16 @@ function shahd_product_card( $product, $tag = 'article', $extra = '' ) {
 			<div class="card-image">
 				<?php
 				if ( $image_id ) {
-					echo wp_get_attachment_image( $image_id, 'shahd-card', false, array( 'loading' => 'lazy', 'alt' => '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+					echo wp_get_attachment_image(
+						$image_id,
+						'shahd-card',
+						false,
+						array(
+							'loading' => 'lazy',
+							'alt'     => '',
+							'sizes'   => '(max-width: 620px) 90vw, (max-width: 1180px) 30vw, 28vw',
+						)
+					); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 				} else {
 					echo '<img src="' . esc_url( shahd_asset( 'img/stage-3.webp' ) ) . '" alt="" loading="lazy">';
 				}
@@ -530,6 +539,7 @@ add_action( 'woocommerce_before_cart', 'shahd_cart_page_top', 5 );
  */
 function shahd_checkout_page_top() {
 	echo '<div class="shahd-checkout-top">';
+	echo '<h2 class="screen-reader-text">اطلاعات سفارش</h2>';
 	shahd_checkout_steps_markup( 2 );
 	echo '</div>';
 }
@@ -634,3 +644,127 @@ function shahd_cart_benefits() {
 	echo '</div>';
 }
 add_action( 'woocommerce_after_cart_table', 'shahd_cart_benefits' );
+
+/**
+ * Remove scripts and styles that are not needed on the current request.
+ */
+function shahd_optimize_frontend_assets() {
+	if ( is_admin() ) {
+		return;
+	}
+
+	$is_woo_account = function_exists( 'is_account_page' ) && is_account_page();
+	// Cart and checkout use native forms and the theme's small vanilla script.
+	// Only the account area needs WooCommerce's interactive scripts.
+	$keep_woo_scripts = $is_woo_account;
+
+	// These are never needed by the custom cart/checkout UI.
+	wp_dequeue_script( 'sourcebuster-js' );
+	wp_dequeue_script( 'wc-order-attribution' );
+	wp_dequeue_script( 'select2' );
+	wp_dequeue_script( 'selectWoo' );
+	wp_dequeue_style( 'select2' );
+	wp_dequeue_style( 'select2-css' );
+	wp_deregister_script( 'wp-embed' );
+
+	// The theme does not use the block editor styles on the front end.
+	wp_dequeue_style( 'wp-block-library' );
+	wp_dequeue_style( 'wp-block-library-theme' );
+	wp_dequeue_style( 'classic-theme-styles' );
+	wp_dequeue_style( 'global-styles' );
+
+	if ( ! is_admin_bar_showing() ) {
+		wp_dequeue_style( 'dashicons' );
+	}
+
+	if ( $keep_woo_scripts ) {
+		return;
+	}
+
+	// The storefront pages use our vanilla JS; WooCommerce scripts are only
+	// needed on cart, checkout and account screens.
+	global $wp_scripts;
+	if ( $wp_scripts instanceof WP_Scripts ) {
+		foreach ( (array) $wp_scripts->queue as $handle ) {
+			if ( preg_match( '/^(wc-|woocommerce|select2|selectWoo)/', $handle ) ) {
+				wp_dequeue_script( $handle );
+			}
+		}
+	}
+
+	wp_dequeue_script( 'jquery' );
+	wp_dequeue_script( 'jquery-core' );
+	wp_dequeue_script( 'jquery-migrate' );
+}
+add_action( 'wp_enqueue_scripts', 'shahd_optimize_frontend_assets', 100 );
+
+/**
+ * Remove small core head links that are not used by this theme.
+ */
+function shahd_clean_head() {
+	remove_action( 'wp_head', 'wp_generator' );
+	remove_action( 'wp_head', 'wlwmanifest_link' );
+	remove_action( 'wp_head', 'rsd_link' );
+	remove_action( 'wp_head', 'wp_shortlink_wp_head' );
+	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+	remove_action( 'wp_print_styles', 'print_emoji_styles' );
+}
+add_action( 'init', 'shahd_clean_head' );
+
+/**
+ * Defer jQuery and WooCommerce scripts on cart/checkout/account screens.
+ * They stay in dependency order and stop blocking the first paint.
+ *
+ * @param string $tag    Script tag.
+ * @param string $handle Handle.
+ * @param string $src    Source.
+ * @return string
+ */
+function shahd_defer_transaction_scripts( $tag, $handle, $src ) {
+	$is_woo_account = function_exists( 'is_account_page' ) && is_account_page();
+	// Cart and checkout use native forms and the theme's small vanilla script.
+	// Only the account area needs WooCommerce's interactive scripts.
+	$keep_woo_scripts = $is_woo_account;
+	if ( ! $is_woo_flow || false !== strpos( $tag, ' defer' ) ) {
+		return $tag;
+	}
+
+	$force = in_array( $handle, array( 'jquery', 'jquery-core', 'jquery-migrate' ), true );
+	$woo   = $src && false !== strpos( $src, '/plugins/woocommerce/assets/js/' );
+	if ( ! $force && ! $woo ) {
+		return $tag;
+	}
+
+	return preg_replace( '/<script\s/', '<script defer ', $tag, 1 );
+}
+add_filter( 'script_loader_tag', 'shahd_defer_transaction_scripts', 20, 3 );
+
+
+/**
+ * Use the small thumbnail in cart rows instead of the full product image.
+ *
+ * @param string $image     Image HTML.
+ * @param array  $cart_item Cart item.
+ * @param string $key       Cart key.
+ * @return string
+ */
+function shahd_cart_item_thumbnail( $image, $cart_item, $key ) {
+	if ( empty( $cart_item['data'] ) || ! $cart_item['data'] instanceof WC_Product ) {
+		return $image;
+	}
+	$image_id = $cart_item['data']->get_image_id();
+	if ( ! $image_id ) {
+		return $image;
+	}
+	return wp_get_attachment_image(
+		$image_id,
+		'thumbnail',
+		false,
+		array(
+			'alt'     => $cart_item['data']->get_name(),
+			'loading' => 'lazy',
+			'sizes'   => '78px',
+		)
+	);
+}
+add_filter( 'woocommerce_cart_item_thumbnail', 'shahd_cart_item_thumbnail', 10, 3 );

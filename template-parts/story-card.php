@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 ?>
 <a class="story-card" href="<?php the_permalink(); ?>">
-	<?php shahd_plate_image( get_the_ID(), 'medium_large' ); ?>
+	<?php shahd_plate_image( get_the_ID(), 'medium_large', '', array( 'loading' => 'lazy', 'sizes' => '(max-width: 760px) 35vw, 12vw' ) ); ?>
 	<div>
 		<span class="category"><?php echo esc_html( shahd_primary_category( get_the_ID() ) ); ?></span>
 		<h3><?php the_title(); ?></h3>

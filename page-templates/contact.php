@@ -33,7 +33,7 @@ if ( 'sent' === $status ) {
 			<section class="contact-intro">
 				<h1><?php the_title(); ?></h1>
 				<p><?php echo esc_html( $intro ); ?></p>
-				<div class="plate"><img src="<?php echo esc_url( shahd_asset( 'img/stage-0.webp' ) ); ?>" alt="" loading="lazy"></div>
+				<div class="plate"><img src="<?php echo esc_url( shahd_asset( 'img/stage-0-480.webp' ) ); ?>" srcset="<?php echo esc_url( shahd_asset( 'img/stage-0-320.webp' ) ); ?> 320w, <?php echo esc_url( shahd_asset( 'img/stage-0-480.webp' ) ); ?> 480w, <?php echo esc_url( shahd_asset( 'img/stage-0.webp' ) ); ?> 627w" sizes="300px" alt="" width="627" height="627" loading="lazy" decoding="async"></div>
 			</section>
 			<form id="contact-form" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
 				<h2>پیام شما</h2>

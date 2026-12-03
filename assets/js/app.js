@@ -328,6 +328,16 @@
 		});
 	}
 
+	// Cart page: WooCommerce scripts are intentionally not loaded, so enable
+	// the update button as soon as a quantity changes.
+	document.querySelectorAll('.woocommerce-cart-form .qty').forEach(function (input) {
+		input.addEventListener('input', function () {
+			var form = input.closest('.woocommerce-cart-form');
+			var button = form ? form.querySelector('button[name="update_cart"]') : null;
+			if (button) button.disabled = false;
+		});
+	});
+
 	// WooCommerce ordering: submit as soon as the select changes.
 	document.querySelectorAll('.woocommerce-ordering select').forEach(function (select) {
 		select.addEventListener('change', function () {

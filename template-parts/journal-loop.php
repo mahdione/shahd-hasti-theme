@@ -22,7 +22,7 @@ $more_heading = isset( $args['more_heading'] ) ? $args['more_heading'] : 'از �
 	$categories = get_the_category();
 	?>
 	<a class="cover-story" href="<?php the_permalink(); ?>">
-		<?php shahd_plate_image( get_the_ID(), 'large' ); ?>
+		<?php shahd_plate_image( get_the_ID(), 'large', '', array( 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '(max-width: 760px) 100vw, 55vw' ) ); ?>
 		<div class="cover-copy">
 			<span class="category"><?php echo esc_html( $categories ? $categories[0]->name : 'بلاگ شهد هستی' ); ?></span>
 			<h2><?php the_title(); ?></h2>
