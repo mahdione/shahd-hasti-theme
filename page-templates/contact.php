@@ -15,7 +15,7 @@ $class  = 'form-result';
 if ( 'sent' === $status ) {
 	$notice = 'پیام شما رسید. به‌زودی از شهد هستی پاسخ می‌گیرید.';
 } elseif ( 'invalid' === $status ) {
-	$notice = 'لطفاً ایمیل و متن پیام را دوباره بررسی کنید.';
+	$notice = 'لطفاً نام، نام خانوادگی، شماره تماس و متن پیام را دوباره بررسی کنید.';
 	$class .= ' error';
 } elseif ( 'error' === $status ) {
 	$notice = 'ارسال پیام انجام نشد. لطفاً دوباره تلاش کنید.';
@@ -39,22 +39,24 @@ if ( 'sent' === $status ) {
 				<h2>پیام شما</h2>
 				<input type="hidden" name="action" value="shahd_contact">
 				<input type="hidden" name="redirect" value="<?php echo esc_url( get_permalink() ); ?>">
+				<input type="hidden" name="page_url" value="<?php echo esc_url( get_permalink() ); ?>">
 				<?php wp_nonce_field( 'shahd_contact', 'shahd_contact_nonce' ); ?>
 
-				<label for="contact-name">نام <small>(اختیاری)</small></label>
-				<input id="contact-name" name="name" autocomplete="given-name" maxlength="80">
+				<div class="contact-name-row">
+					<div>
+						<label for="contact-first-name">نام</label>
+						<input id="contact-first-name" name="first_name" autocomplete="given-name" required maxlength="80">
+					</div>
+					<div>
+						<label for="contact-last-name">نام خانوادگی</label>
+						<input id="contact-last-name" name="last_name" autocomplete="family-name" required maxlength="80">
+					</div>
+				</div>
 
-				<label for="contact-email">ایمیل برای پاسخ</label>
-				<input id="contact-email" name="email" type="email" dir="ltr" autocomplete="email" required maxlength="254">
+				<label for="contact-phone">شماره تماس</label>
+				<input id="contact-phone" name="phone" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" required maxlength="30" placeholder="0912 123 4567">
 
-				<label for="contact-subject">موضوع</label>
-				<select name="subject" id="contact-subject" required>
-					<?php foreach ( shahd_contact_subjects() as $key => $label ) : ?>
-						<option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></option>
-					<?php endforeach; ?>
-				</select>
-
-				<label for="contact-body">متن پیام</label>
+				<label for="contact-body">پیغام</label>
 				<textarea id="contact-body" name="message" rows="5" required maxlength="3000"></textarea>
 
 				<div class="hp-field" aria-hidden="true">
@@ -62,7 +64,7 @@ if ( 'sent' === $status ) {
 					<input id="contact-website" name="website" tabindex="-1" autocomplete="off">
 				</div>
 
-				<p class="form-note">پیام و ایمیل شما فقط در اختیار تیم شهد هستی قرار می‌گیرد.</p>
+				<p class="form-note">پیام و شماره تماس شما فقط در اختیار تیم شهد هستی قرار می‌گیرد.</p>
 				<button class="primary" type="submit">ارسال پیام</button>
 				<p class="<?php echo esc_attr( $class ); ?>" role="status" tabindex="-1"><?php echo esc_html( $notice ); ?></p>
 			</form>

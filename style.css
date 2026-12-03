@@ -202,3 +202,8 @@ main{flex:1 0 auto;width:100%}
  .journal-card p{font-size:.88rem}
  .journal-card .plate{aspect-ratio:.9}
 }
+
+/* Contact form name row */
+.contact-name-row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.contact-name-row label{margin-top:15px}
+@media(max-width:620px){.contact-name-row{grid-template-columns:1fr;gap:0}}

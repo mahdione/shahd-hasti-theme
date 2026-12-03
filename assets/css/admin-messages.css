@@ -1,0 +1,17 @@
+/* Shahd Hasti — contact messages admin UI and admin-bar counter. */
+.shahd-msg-badge{display:inline-flex;align-items:center;border-radius:999px;padding:3px 10px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.shahd-msg-badge.is-unread{background:#fcf0f0;color:#b32d2e;border:1px solid #f0b8b8}
+.shahd-msg-badge.is-read{background:#edfaef;color:#007017;border:1px solid #b8e6bf}
+.shahd-msg-statusline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.shahd-msg-message{background:#f6f7f7;border:1px solid #f0f0f1;border-radius:8px;padding:16px 18px;line-height:2;font-size:1rem;white-space:normal;word-break:break-word;margin-bottom:20px}
+.shahd-msg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;margin:0 0 20px}
+.shahd-msg-grid>div{min-width:0}
+.shahd-msg-grid dt{color:#646970;font-size:.82rem;margin-bottom:2px}
+.shahd-msg-grid dd{margin:0;font-weight:600;line-height:1.7;word-break:break-word}
+.shahd-msg-grid dd code{word-break:break-all;background:#f0f0f1;padding:2px 6px;border-radius:4px;display:inline-block}
+.shahd-msg-grid dd a{word-break:break-all}
+.shahd-msg-detail h3{font-size:1rem;margin:18px 0 10px}
+.shahd-adminbar-unread{display:inline-block;background:#d63638;color:#fff;border-radius:10px;padding:0 6px;margin-inline-start:4px;font-size:11px;line-height:18px;min-width:18px;text-align:center;font-weight:600;vertical-align:1px}
+#wp-admin-bar-shahd-messages .ab-icon{top:2px;margin-inline-end:2px}
+#wp-admin-bar-shahd-messages .ab-icon:before{content:"\f466";top:2px}
+@media(max-width:782px){.shahd-msg-grid{grid-template-columns:1fr}}
