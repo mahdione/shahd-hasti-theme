@@ -663,7 +663,9 @@ function shahd_update_handle_install() {
 	}
 
 	$force = ! empty( $_POST['force'] );
-	if ( ! $force && $settings['installed_sha'] === $remote['sha'] ) {
+	$file_status = shahd_update_file_status();
+	$files_ok    = $file_status['messages'] && $file_status['contact_form'];
+	if ( ! $force && $files_ok && $settings['installed_sha'] === $remote['sha'] ) {
 		shahd_update_redirect( 'success', 'قالب از قبل با آخرین کامیت مخزن هم‌گام است. برای نصب دوباره از دکمهٔ بازنصب استفاده کنید.' );
 	}
 
