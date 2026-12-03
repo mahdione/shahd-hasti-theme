@@ -1,0 +1,24 @@
+/* Shahd Hasti — demo content admin screen. */
+.shahd-demo-wrap{max-width:1000px}
+.shahd-demo-intro{max-width:820px;color:#50575e;line-height:1.9;margin:12px 0 20px}
+.shahd-demo-card{background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:22px 26px;margin:18px 0;box-shadow:0 1px 2px #0000000a}
+.shahd-demo-card h2{margin:0 0 10px;font-size:1.3rem}
+.shahd-demo-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.shahd-demo-muted{color:#646970;margin:4px 0;line-height:1.8}
+.shahd-demo-badge{display:inline-flex;align-items:center;border-radius:999px;padding:5px 14px;font-size:.82rem;font-weight:700;white-space:nowrap}
+.shahd-demo-badge.is-ready{background:#fff8e5;color:#8a6100;border:1px solid #f0d38a}
+.shahd-demo-badge.is-done{background:#edfaef;color:#007017;border:1px solid #b8e6bf}
+.shahd-demo-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;margin:18px 0 22px;padding:16px 0;border-block:1px solid #f0f0f1}
+.shahd-demo-list li{position:relative;padding-inline-start:20px;line-height:1.8;color:#3c434a}
+.shahd-demo-list li::before{content:"";position:absolute;inset-inline-start:0;top:.68em;width:8px;height:8px;border-radius:50%;background:#eab43d}
+.shahd-demo-check{display:flex;align-items:flex-start;gap:8px;line-height:1.8;margin:8px 0;color:#3c434a}
+.shahd-demo-check input{margin-top:5px}
+.shahd-demo-warning{background:#fff8e5;border-inline-start:4px solid #dba617;border-radius:4px;padding:10px 14px;margin:16px 0;color:#614200;line-height:1.8}
+.shahd-demo-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.shahd-demo-actions .button-hero{display:inline-flex;align-items:center;min-height:42px;padding-inline:24px}
+.shahd-demo-help p{color:#50575e;line-height:1.9;margin:0}
+.shahd-demo-help code{background:#f0f0f1;padding:2px 6px;border-radius:4px;direction:ltr;display:inline-block}
+@media(max-width:782px){
+ .shahd-demo-list{grid-template-columns:1fr}
+ .shahd-demo-card{padding:18px}
+}

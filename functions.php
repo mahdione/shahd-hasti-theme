@@ -14,6 +14,7 @@ define( 'SHAHD_URI', get_template_directory_uri() );
 require_once SHAHD_DIR . '/inc/contact.php';
 require_once SHAHD_DIR . '/inc/woocommerce.php';
 require_once SHAHD_DIR . '/inc/updater.php';
+require_once SHAHD_DIR . '/inc/demo-content.php';
 
 /**
  * Theme setup.
@@ -55,6 +56,19 @@ function shahd_setup() {
 	) );
 }
 add_action( 'after_setup_theme', 'shahd_setup' );
+
+/**
+ * The design is RTL-only; keep the correct direction even on a site whose
+ * WordPress locale is not Persian yet.
+ *
+ * @param string $output Language attributes.
+ * @return string
+ */
+function shahd_force_rtl_direction( $output ) {
+	$output = preg_replace( '/\s*dir=(["\']).*?\1/i', '', $output );
+	return trim( $output ) . ' dir="rtl"';
+}
+add_filter( 'language_attributes', 'shahd_force_rtl_direction' );
 
 /**
  * Front-end assets.
